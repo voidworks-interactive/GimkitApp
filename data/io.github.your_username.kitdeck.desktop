@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=KitDeck
+Comment=Desktop client for Gimkit with quick game join, bookmarks, and tray controls
+Exec=kitdeck %U
+Icon=io.github.your_username.kitdeck
+Terminal=false
+Type=Application
+Categories=Education;Game;Network;
+Keywords=gimkit;quiz;classroom;learning;game;
+StartupNotify=true
+StartupWMClass=KitDeck
+MimeType=x-scheme-handler/kitdeck;

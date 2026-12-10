@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KitDeck</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="home-control" id="homeControl">
+        <button
+          id="homeBtn"
+          class="home-btn"
+          type="button"
+          aria-haspopup="true"
+          aria-expanded="false"
+          title="KitDeck Menu (Ctrl+K for Quick Join)"
+        >
+          <svg
+            class="home-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 10.5L12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>KitDeck</span>
+          <svg
+            class="chevron-icon"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+        </button>
+
+        <div id="homeMenu" class="home-menu" role="menu" aria-labelledby="homeBtn" hidden>
+          <button id="joinGameBtn" class="menu-item" type="button" role="menuitem">
+            <span class="menu-dot join-dot"></span>
+            <span class="menu-text">
+              <strong>Join Game</strong>
+              <small>Ctrl+1</small>
+            </span>
+          </button>
+
+          <button id="hostGameBtn" class="menu-item" type="button" role="menuitem">
+            <span class="menu-dot host-dot"></span>
+            <span class="menu-text">
+              <strong>Host Game</strong>
+              <small>Ctrl+2</small>
+            </span>
+          </button>
+
+          <button id="quickJoinOpenBtn" class="menu-item" type="button" role="menuitem">
+            <span class="menu-dot code-dot"></span>
+            <span class="menu-text">
+              <strong>Quick Join by Code</strong>
+              <small>Ctrl+K</small>
+            </span>
+          </button>
+
+          <div class="menu-divider"></div>
+
+          <div class="menu-section-header">
+            <span>Bookmarks</span>
+            <button id="bookmarkCurrentBtn" class="mini-action-btn" type="button" title="Bookmark current page">
+              + Save Page
+            </button>
+          </div>
+          <div id="bookmarksList" class="bookmarks-list">
+            <p class="empty-hint">No saved pages yet</p>
+          </div>
+
+          <div class="menu-divider"></div>
+
+          <div class="menu-toolbar">
+            <button id="backBtn" class="tool-btn" type="button" title="Back (Alt+Left)">Back</button>
+            <button id="reloadBtn" class="tool-btn" type="button" title="Reload (Ctrl+R)">Reload</button>
+            <button id="muteBtn" class="tool-btn" type="button" title="Toggle Audio Mute">Mute</button>
+          </div>
+
+          <div class="menu-toolbar">
+            <button id="zoomOutBtn" class="tool-btn" type="button" title="Zoom Out (Ctrl+-)">-</button>
+            <button id="zoomResetBtn" class="tool-btn" type="button" title="Reset Zoom (Ctrl+0)">100%</button>
+            <button id="zoomInBtn" class="tool-btn" type="button" title="Zoom In (Ctrl+=)">+</button>
+          </div>
+
+          <div class="menu-toolbar">
+            <button id="fullscreenBtn" class="tool-btn" type="button" title="Fullscreen (F11)">Fullscreen</button>
+            <button id="shortcutsBtn" class="tool-btn" type="button" title="Keyboard Shortcuts (Ctrl+/)">Shortcuts</button>
+          </div>
+
+          <button id="clearSessionBtn" class="menu-item danger-item" type="button" role="menuitem">
+            <span class="menu-text">
+              <strong>Reset Session &amp; Cache</strong>
+              <small>Sign out &amp; clear stored cookies</small>
+            </span>
+          </button>
+        </div>
+
+        <div id="tutorialCard" class="tutorial-card" role="dialog" aria-labelledby="tutorialTitle" hidden>
+          <div class="tutorial-header">
+            <span id="tutorialBadge" class="tutorial-badge">Quick Tutorial</span>
+          </div>
+          <h3 id="tutorialTitle" class="tutorial-title">Welcome to KitDeck</h3>
+          <p id="tutorialBody" class="tutorial-body">
+            Learn how to switch between joining and hosting, enter room codes quickly, and save bookmarks.
+          </p>
+          <div id="tutorialActions" class="tutorial-actions">
+            <button id="tutorialSkipBtn" class="tut-btn tut-btn-secondary" type="button">Skip</button>
+            <button id="tutorialPrimaryBtn" class="tut-btn tut-btn-primary" type="button">Yes!</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quickJoinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quickJoinTitle" hidden>
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="quickJoinTitle">Quick Join by Code</h2>
+            <button id="quickJoinCloseBtn" class="close-btn" type="button" aria-label="Close">&times;</button>
+          </div>
+          <form id="quickJoinForm" class="quick-join-form">
+            <input
+              id="gameCodeInput"
+              class="code-input"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="10"
+              placeholder="Enter game code (e.g. 123456)"
+              required
+            />
+            <button class="tut-btn tut-btn-primary" type="submit">Join</button>
+          </form>
+          <div id="recentCodesWrap" class="recent-codes-wrap" hidden>
+            <p class="recent-label">Recent Codes</p>
+            <div id="recentCodesList" class="recent-codes-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shortcutsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" hidden>
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="shortcutsTitle">Keyboard Shortcuts</h2>
+            <button id="shortcutsCloseBtn" class="close-btn" type="button" aria-label="Close">&times;</button>
+          </div>
+          <ul class="shortcuts-list">
+            <li><span>Quick Join by Code</span><kbd>Ctrl+K</kbd></li>
+            <li><span>Join Game</span><kbd>Ctrl+1</kbd></li>
+            <li><span>Host Game</span><kbd>Ctrl+2</kbd></li>
+            <li><span>Reload Page</span><kbd>Ctrl+R</kbd></li>
+            <li><span>Back / Forward</span><kbd>Alt+Left / Right</kbd></li>
+            <li><span>Zoom In / Out / Reset</span><kbd>Ctrl + / - / 0</kbd></li>
+            <li><span>Fullscreen</span><kbd>F11</kbd></li>
+            <li><span>Shortcuts</span><kbd>Ctrl+/</kbd></li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="offlineOverlay" class="offline-overlay" hidden>
+        <div class="offline-card">
+          <h2>Unable to Connect</h2>
+          <p id="offlineMessage">Check your internet connection and try loading Gimkit again.</p>
+          <button id="retryLoadBtn" class="tut-btn tut-btn-primary" type="button">Retry Connection</button>
+        </div>
+      </div>
+
+      <div id="loadingBar" class="loading-bar" aria-hidden="true"></div>
+
+      <webview
+        id="gimkitView"
+        class="gimkit-webview"
+        src="https://www.gimkit.com/join"
+        partition="persist:gimkit"
+        allowpopups
+      ></webview>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

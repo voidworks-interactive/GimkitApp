@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.your_username.kitdeck</id>
+  <name>KitDeck</name>
+  <summary>Desktop client for Gimkit with quick join, bookmarks, and tray integration</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <description>
+    <p>
+      KitDeck is an unofficial desktop client for Gimkit designed for classrooms,
+      students, and hosts on Linux. It opens directly to Join Game and adds
+      native desktop integration on top of the web experience.
+    </p>
+    <ul>
+      <li>Quick Join bar for entering 5- or 6-digit game codes and revisiting recent rooms</li>
+      <li>Local kit and room bookmarks with persistent storage</li>
+      <li>System tray controls, audio mute toggle, zoom controls, and window state persistence</li>
+      <li>Keyboard shortcuts for navigation, reloading, fullscreen, and quick switching</li>
+      <li>Offline detection with one-click retry and session cache reset</li>
+    </ul>
+    <p>
+      Note: KitDeck is an independent third-party client and is not affiliated
+      with or endorsed by Gimkit.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.your_username.kitdeck.desktop</launchable>
+
+  <url type="homepage">https://github.com/your_username/kitdeck</url>
+  <url type="bugtracker">https://github.com/your_username/kitdeck/issues</url>
+
+  <developer id="io.github.your_username">
+    <name>KitDeck Contributors</name>
+  </developer>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#6366f1</color>
+    <color type="primary" scheme_preference="dark">#312e81</color>
+  </branding>
+
+  <content_rating type="oars-1.1" />
+
+  <releases>
+    <release version="1.1.0" date="2026-12-10">
+      <description>
+        <p>Added Linux desktop integration, Quick Join by code, bookmarks, system tray, audio mute, zoom controls, and offline recovery.</p>
+      </description>
+    </release>
+  </releases>
+</component>
