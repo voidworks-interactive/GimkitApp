@@ -4,6 +4,7 @@
   "features": {
     "ghcr.io/devcontainers/features/desktop-lite:1": {}
   },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y xfce4 xfce4-goodies dbus-x11 git-lfs && sudo sed -i 's/fluxbox/startxfce4/g' /usr/local/share/desktop-init.sh && sudo pkill -f fluxbox || true; sudo pkill -f Xvnc || true; sudo /usr/local/share/desktop-init.sh",
   "forwardPorts": [6080],
   "portsAttributes": {
     "6080": {
