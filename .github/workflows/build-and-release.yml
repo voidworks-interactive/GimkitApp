@@ -65,7 +65,7 @@ jobs:
           RELEASE_TAG: ${{ steps.draft.outputs.tag }}
         run: |
           assets=(
-            release-assets/KitDeck-Android-APK/app-debug.apk
+            release-assets/KitDeck-Android-APK/KitDeck.apk
             release-assets/KitDeck-flatpak-x86_64/KitDeck.flatpak
             release-assets/KitDeck-Linux-x64/KitDeck-Linux-x64.tar.gz
             release-assets/KitDeck-Linux-arm64/KitDeck-Linux-arm64.tar.gz
