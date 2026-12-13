@@ -15,7 +15,7 @@ KitDeck wraps Gimkit in a fast, native desktop window with a collapsible quick-a
 * **Local Bookmarks:** Save your favorite Gimkit pages and game modes directly inside the app.
 * **Quick Utility Controls:** Adjust page zoom (`+` / `-`), toggle audio mute, switch to fullscreen, or reload with one click.
 * **One-Click Session Reset:** Clear stored cookies and session cache instantly when switching accounts or troubleshooting connection issues.
-* **Built-in Quick Tutorial:** Interactive first-launch walkthrough for new users.https://voidworksinteractive.itch.io/gimkit-for-computers
+* **Built-in Quick Tutorial:** Interactive first-launch walkthrough for new users.
 
 ---
 
