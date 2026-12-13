@@ -1,8 +1,7 @@
 name: Build KitDeck APK
 
 on:
-  push:
-    branches: [ main, master ]
+  workflow_call:
   workflow_dispatch:
 
 jobs:

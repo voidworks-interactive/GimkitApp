@@ -1,0 +1,81 @@
+name: Build and attach draft release assets
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  build-apk:
+    uses: ./.github/workflows/build-apk.yml
+
+  build-flatpak:
+    uses: ./.github/workflows/build-flatpak.yml
+
+  build-linux-tarball:
+    uses: ./.github/workflows/build-linux-tarball.yml
+
+  attach-to-draft-release:
+    needs: [build-apk, build-flatpak, build-linux-tarball]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find an empty draft release
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          drafts="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            | jq -s '[.[][] | select(.draft and ((.assets // []) | length == 0)) | {tag_name}]')"
+          count="$(jq 'length' <<< "$drafts")"
+
+          if [ "$count" -eq 0 ]; then
+            echo "No empty draft release found; skipping asset upload."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Found $count empty draft releases; refusing to guess which one to update."
+            exit 1
+          fi
+
+          tag="$(jq -r '.[0].tag_name' <<< "$drafts")"
+          if [ -z "$tag" ] || [ "$tag" = "null" ]; then
+            echo "::error::The empty draft release has no tag."
+            exit 1
+          fi
+
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "found=true" >> "$GITHUB_OUTPUT"
+
+      - name: Download build artifacts
+        if: steps.draft.outputs.found == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+
+      - name: Verify and upload release assets
+        if: steps.draft.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.draft.outputs.tag }}
+        run: |
+          assets=(
+            release-assets/KitDeck-Android-APK/app-debug.apk
+            release-assets/KitDeck-flatpak-x86_64/KitDeck.flatpak
+            release-assets/KitDeck-Linux-x64/KitDeck-Linux-x64.tar.gz
+            release-assets/KitDeck-Linux-arm64/KitDeck-Linux-arm64.tar.gz
+          )
+
+          for asset in "${assets[@]}"; do
+            if [ ! -f "$asset" ]; then
+              echo "::error::Expected build artifact not found: $asset"
+              exit 1
+            fi
+          done
+
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"

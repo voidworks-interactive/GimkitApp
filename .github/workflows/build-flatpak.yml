@@ -1,9 +1,7 @@
 name: Build Flatpak
 
 on:
-  push:
-    branches: [main, master]
-    tags: ["v*"]
+  workflow_call:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
