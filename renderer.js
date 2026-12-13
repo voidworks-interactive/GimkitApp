@@ -16,6 +16,7 @@ const zoomInBtn = document.getElementById('zoomInBtn');
 const fullscreenBtn = document.getElementById('fullscreenBtn');
 const shortcutsBtn = document.getElementById('shortcutsBtn');
 const clearSessionBtn = document.getElementById('clearSessionBtn');
+const quitAppBtn = document.getElementById('quitAppBtn');
 const loadingBar = document.getElementById('loadingBar');
 
 const tutorialCard = document.getElementById('tutorialCard');
@@ -282,6 +283,11 @@ clearSessionBtn.addEventListener('click', async () => {
   await api.clearSession();
   setMenuOpen(false);
   navigateTo(URLS.join);
+});
+
+quitAppBtn.addEventListener('click', () => {
+  if (!api) return;
+  api.quitApp();
 });
 
 quickJoinForm.addEventListener('submit', (e) => {
