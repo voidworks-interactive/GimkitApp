@@ -1,10 +1,7 @@
 name: Build Linux tar.gz
 
 on:
-  push:
-    branches:
-      - main
-      - master
+  workflow_call:
   workflow_dispatch:
 
 permissions:
