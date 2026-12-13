@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('kitdeckAPI', {
   removeBookmark: (url) => ipcRenderer.invoke('kitdeck:remove-bookmark', url),
   toggleFullscreen: () => ipcRenderer.invoke('kitdeck:toggle-fullscreen'),
   clearSession: () => ipcRenderer.invoke('kitdeck:clear-session'),
+  quitApp: () => ipcRenderer.invoke('kitdeck:quit-app'),
   onAction: (callback) => {
     const listener = (_event, data) => callback(data);
     ipcRenderer.on('kitdeck:action', listener);
