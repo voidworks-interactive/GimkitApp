@@ -489,6 +489,11 @@ function registerIpcHandlers() {
     await part.clearCache();
     return true;
   });
+
+ipcMain.handle('kitdeck:quit-app', () => {
+  isQuitting = true;
+  app.quit();
+  });
 }
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
