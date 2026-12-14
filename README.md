@@ -34,7 +34,7 @@ This app wraps the Gimkit website in a fast, native desktop window with a collap
 Download packages for each desktop platform from the [GitHub Releases](https://github.com/tsubasagames/GimkitApp/releases) page:
 
 * **Linux x86_64:** `.tar.gz`
-* **macOS:** universal `.dmg`
+* **macOS:** universal `.dmg or .zip`
 * **Windows x64:** `.zip`
 
 ---
