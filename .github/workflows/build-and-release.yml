@@ -77,20 +77,17 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           shopt -s nullglob
+          linux_tar=(release-assets/Gimkit-Linux-x86_64/*.tar.gz)
           mac_dmg=(release-assets/Gimkit-macOS-universal/*.dmg)
+          mac_zip=(release-assets/Gimkit-macOS-universal/*.zip)
           windows_zip=(release-assets/Gimkit-Windows-x64/*.zip)
-          assets=(
-            release-assets/Gimkit-Linux-x86_64/Gimkit-Linux-x86_64.tar.gz
-          )
+          windows_exe=(release-assets/Gimkit-Windows-x64/*.exe)
 
-          for asset in "${assets[@]}"; do
-            if [ ! -f "$asset" ]; then
-              echo "::error::Expected build artifact not found: $asset"
-              exit 1
-            fi
-          done
-
-          if [ "${#mac_dmg[@]}" -ne 1 ]; then
+          if [ "${#linux_tar[@]}" -ne 1 ]; then
+            echo "::error::Expected one Linux x86_64 tarball."
+            exit 1
+          fi
+          if [ "${#mac_dmg[@]}" -ne 1 ] || [ "${#mac_zip[@]}" -gt 1 ]; then
             echo "::error::Expected one macOS DMG build artifact."
             exit 1
           fi
@@ -98,15 +95,48 @@ jobs:
             echo "::error::Expected one Windows ZIP build artifact."
             exit 1
           fi
+          if [ "${#windows_exe[@]}" -gt 1 ]; then
+            echo "::error::Expected at most one Windows installer."
+            exit 1
+          fi
 
-          assets+=("${mac_dmg[0]}" "${windows_zip[0]}")
-          optional_assets=(
-            release-assets/Gimkit-macOS-universal/*.zip
-            release-assets/Gimkit-Windows-x64/*.exe
+          linux_asset="release-assets/Gimkit-Linux-x86_64/Gimkit-${RELEASE_TAG}-Linux-x86_64.tar.gz"
+          mac_dmg_asset="release-assets/Gimkit-macOS-universal/Gimkit-${RELEASE_TAG}-macOS-universal.dmg"
+          windows_zip_asset="release-assets/Gimkit-Windows-x64/Gimkit-${RELEASE_TAG}-Windows-x64.zip"
+          mv "${linux_tar[0]}" "$linux_asset"
+          mv "${mac_dmg[0]}" "$mac_dmg_asset"
+          mv "${windows_zip[0]}" "$windows_zip_asset"
+
+          assets=("$linux_asset" "$mac_dmg_asset" "$windows_zip_asset")
+          if [ "${#mac_zip[@]}" -eq 1 ]; then
+            mac_zip_asset="release-assets/Gimkit-macOS-universal/Gimkit-${RELEASE_TAG}-macOS-universal.zip"
+            mv "${mac_zip[0]}" "$mac_zip_asset"
+            assets+=("$mac_zip_asset")
+          fi
+          if [ "${#windows_exe[@]}" -eq 1 ]; then
+            windows_exe_asset="release-assets/Gimkit-Windows-x64/Gimkit-${RELEASE_TAG}-Windows-x64.exe"
+            mv "${windows_exe[0]}" "$windows_exe_asset"
+            assets+=("$windows_exe_asset")
+          fi
+
+          mapfile -t existing_assets < <(
+            gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' --repo "$GITHUB_REPOSITORY"
           )
-          for asset in "${optional_assets[@]}"; do
-            if [ -f "$asset" ]; then
-              assets+=("$asset")
-            fi
+          for existing_asset in "${existing_assets[@]}"; do
+            case "$existing_asset" in
+              Gimkit-*Linux-x86_64*.tar.gz|Gimkit-*macOS-universal*.dmg|Gimkit-*macOS-universal*.zip|Gimkit-*Windows-x64*.zip|Gimkit-*Windows-x64*.exe|Gimkit-*universal*.dmg|Gimkit-*universal*.zip|Gimkit-*-win.zip|Gimkit\ Setup\ *.exe)
+                keep_asset=false
+                for asset in "${assets[@]}"; do
+                  if [ "$(basename "$asset")" = "$existing_asset" ]; then
+                    keep_asset=true
+                    break
+                  fi
+                done
+                if [ "$keep_asset" = false ]; then
+                  gh release delete-asset "$RELEASE_TAG" "$existing_asset" --yes --repo "$GITHUB_REPOSITORY"
+                fi
+                ;;
+            esac
           done
+
           gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
