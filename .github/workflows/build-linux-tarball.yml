@@ -28,7 +28,7 @@ jobs:
         run: npm ci
 
       - name: Build Linux app
-        run: npm run build:linux:dir -- --${{ matrix.arch }} --config.directories.output=dist/${{ matrix.arch }}
+        run: npm run build:linux:dir -- --${{ matrix.arch }} --config.directories.output=dist/${{ matrix.arch }} --publish never
 
       - name: Package tar.gz
         run: tar -czf Gimkit-Linux-x86_64.tar.gz -C dist/${{ matrix.arch }} .

@@ -24,7 +24,7 @@ jobs:
         run: npm ci
 
       - name: Build universal macOS app
-        run: npm run build:mac
+        run: npm run build:mac -- --publish never
 
       - name: Upload macOS packages
         uses: actions/upload-artifact@v4
@@ -51,7 +51,7 @@ jobs:
         run: npm ci
 
       - name: Build Windows x64 app
-        run: npm run build:win
+        run: npm run build:win -- --publish never
 
       - name: Upload Windows packages
         uses: actions/upload-artifact@v4
