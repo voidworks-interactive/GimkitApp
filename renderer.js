@@ -40,8 +40,8 @@ const offlineOverlay = document.getElementById('offlineOverlay');
 const offlineMessage = document.getElementById('offlineMessage');
 const retryLoadBtn = document.getElementById('retryLoadBtn');
 
-const TUTORIAL_STORAGE_KEY = 'kitdeck_tutorial_completed_v1';
-const api = window.kitdeckAPI;
+const TUTORIAL_STORAGE_KEY = 'gimkit_tutorial_completed_v1';
+const api = window.gimkitAPI;
 
 const URLS = (api && api.urls) || {
   join: 'https://www.gimkit.com/join',
@@ -191,7 +191,7 @@ function renderTutorialStep(step) {
 
   if (step === 0) {
     tutorialBadge.textContent = 'Quick Tutorial';
-    tutorialTitle.textContent = 'Welcome to KitDeck';
+    tutorialTitle.textContent = 'Welcome to Gimkit';
     tutorialBody.textContent =
       'Learn how to switch between joining and hosting, enter room codes quickly, and save bookmarks.';
     tutorialSkipBtn.hidden = false;
@@ -204,7 +204,7 @@ function renderTutorialStep(step) {
     tutorialBadge.textContent = 'Step 1 of 2';
     tutorialTitle.textContent = 'How to Host & Bookmark';
     tutorialBody.textContent =
-      'Use the KitDeck menu to switch to Host Game, save favorite kits as bookmarks, or mute audio.';
+      'Use the Gimkit menu to switch to Host Game, save favorite kits as bookmarks, or mute audio.';
     tutorialSkipBtn.hidden = false;
     tutorialSkipBtn.textContent = 'Skip';
     tutorialPrimaryBtn.textContent = 'Next';

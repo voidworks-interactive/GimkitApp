@@ -1,7 +1,0 @@
-<resources>
-    <string name="app_name">KitDeck</string>
-    <string name="menu_button">KitDeck</string>
-    <string name="offline_title">Unable to Connect</string>
-    <string name="offline_message">Check your internet connection and try loading Gimkit again.</string>
-    <string name="retry">Retry Connection</string>
-</resources>

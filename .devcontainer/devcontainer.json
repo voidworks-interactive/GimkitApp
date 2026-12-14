@@ -1,5 +1,5 @@
 {
-  "name": "KitDeck Desktop",
+  "name": "Gimkit Desktop",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
   "features": {
     "ghcr.io/devcontainers/features/desktop-lite:1": {},

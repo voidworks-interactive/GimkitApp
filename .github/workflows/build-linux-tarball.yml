@@ -1,4 +1,4 @@
-name: Build Linux tar.gz
+name: Build Gimkit Linux x86_64 tar.gz
 
 on:
   workflow_call:
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x64, arm64]
+        arch: [x64]
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -31,11 +31,11 @@ jobs:
         run: npm run build:linux:dir -- --${{ matrix.arch }} --config.directories.output=dist/${{ matrix.arch }}
 
       - name: Package tar.gz
-        run: tar -czf KitDeck-Linux-${{ matrix.arch }}.tar.gz -C dist/${{ matrix.arch }} .
+        run: tar -czf Gimkit-Linux-x86_64.tar.gz -C dist/${{ matrix.arch }} .
 
       - name: Upload Linux tar.gz
         uses: actions/upload-artifact@v4
         with:
-          name: KitDeck-Linux-${{ matrix.arch }}
-          path: KitDeck-Linux-${{ matrix.arch }}.tar.gz
+          name: Gimkit-Linux-x86_64
+          path: Gimkit-Linux-x86_64.tar.gz
           if-no-files-found: error

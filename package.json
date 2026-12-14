@@ -1,9 +1,9 @@
 {
-  "name": "kitdeck",
+  "name": "gimkit",
   "version": "1.1.0",
   "description": "Unofficial desktop client for Gimkit with quick game join, local bookmarks, system tray, and Linux desktop integration.",
   "main": "main.js",
-  "author": "KitDeck Contributors",
+  "author": "VoidWorks Interactive",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
@@ -18,9 +18,9 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "io.github.your_username.kitdeck",
-    "productName": "KitDeck",
-    "executableName": "kitdeck",
+    "appId": "com.tsubasagames.gimkit",
+    "productName": "Gimkit",
+    "executableName": "gimkit",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -80,14 +80,13 @@
       "category": "Education;Game",
       "icon": "build/icon.png",
       "desktop": {
-        "StartupWMClass": "KitDeck"
+        "StartupWMClass": "Gimkit"
       },
       "target": [
         {
           "target": "dir",
           "arch": [
-            "x64",
-            "arm64"
+            "x64"
           ]
         },
         {

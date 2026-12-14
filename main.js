@@ -14,7 +14,7 @@ const path = require('path');
 
 const GIMKIT_JOIN_URL = 'https://www.gimkit.com/join';
 const GIMKIT_HOST_URL = 'https://www.gimkit.com';
-const APP_NAME = 'KitDeck';
+const APP_NAME = 'Gimkit';
 
 // Enable automatic Wayland/X11 selection on Linux
 if (process.platform === 'linux') {
@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS = {
 };
 
 function getSettingsPath() {
-  return path.join(app.getPath('userData'), 'kitdeck-settings.json');
+  return path.join(app.getPath('userData'), 'gimkit-settings.json');
 }
 
 function loadSettings() {
@@ -75,7 +75,6 @@ function getCleanUserAgent(win) {
   const defaultUA = win.webContents.getUserAgent();
   return defaultUA
     .replace(/\sElectron\/[^\s]+/g, '')
-    .replace(/\skitdeck\/[^\s]+/gi, '')
     .replace(/\sgimkit\/[^\s]+/gi, '')
     .replace(/\sgimkit-launcher\/[^\s]+/gi, '');
 }
@@ -134,7 +133,7 @@ function getValidatedWindowBounds(saved) {
 
 function sendActionToRenderer(action, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('kitdeck:action', { action, payload });
+    mainWindow.webContents.send('gimkit:action', { action, payload });
   }
 }
 
@@ -142,7 +141,7 @@ function updateTrayMenu() {
   if (!tray) return;
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: mainWindow && mainWindow.isVisible() ? 'Hide KitDeck' : 'Show KitDeck',
+      label: mainWindow && mainWindow.isVisible() ? 'Hide Gimkit' : 'Show Gimkit',
       click: () => {
         if (!mainWindow) return;
         if (mainWindow.isVisible()) {
@@ -191,7 +190,7 @@ function updateTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: 'Quit KitDeck',
+      label: 'Quit Gimkit',
       click: () => {
         isQuitting = true;
         app.quit();
@@ -419,9 +418,9 @@ function createMainWindow() {
 }
 
 function registerIpcHandlers() {
-  ipcMain.handle('kitdeck:get-settings', () => currentSettings);
+  ipcMain.handle('gimkit:get-settings', () => currentSettings);
 
-  ipcMain.handle('kitdeck:update-settings', (_event, partial) => {
+  ipcMain.handle('gimkit:update-settings', (_event, partial) => {
     if (typeof partial !== 'object' || partial === null) return currentSettings;
 
     if (typeof partial.muted === 'boolean') {
@@ -448,7 +447,7 @@ function registerIpcHandlers() {
     return currentSettings;
   });
 
-  ipcMain.handle('kitdeck:add-recent-code', (_event, code) => {
+  ipcMain.handle('gimkit:add-recent-code', (_event, code) => {
     const clean = String(code || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10);
     if (!clean) return currentSettings.recentCodes;
     currentSettings.recentCodes = [
@@ -459,7 +458,7 @@ function registerIpcHandlers() {
     return currentSettings.recentCodes;
   });
 
-  ipcMain.handle('kitdeck:add-bookmark', (_event, item) => {
+  ipcMain.handle('gimkit:add-bookmark', (_event, item) => {
     if (!item || typeof item.url !== 'string' || !isSafeGimkitUrl(item.url)) {
       return { ok: false, error: 'Only https://*.gimkit.com URLs can be bookmarked.' };
     }
@@ -470,27 +469,27 @@ function registerIpcHandlers() {
     return { ok: true, bookmarks: currentSettings.bookmarks };
   });
 
-  ipcMain.handle('kitdeck:remove-bookmark', (_event, url) => {
+  ipcMain.handle('gimkit:remove-bookmark', (_event, url) => {
     currentSettings.bookmarks = currentSettings.bookmarks.filter((b) => b.url !== url);
     saveSettings(currentSettings);
     return currentSettings.bookmarks;
   });
 
-  ipcMain.handle('kitdeck:toggle-fullscreen', () => {
+  ipcMain.handle('gimkit:toggle-fullscreen', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return false;
     const next = !mainWindow.isFullScreen();
     mainWindow.setFullScreen(next);
     return next;
   });
 
-  ipcMain.handle('kitdeck:clear-session', async () => {
+  ipcMain.handle('gimkit:clear-session', async () => {
     const part = session.fromPartition('persist:gimkit');
     await part.clearStorageData();
     await part.clearCache();
     return true;
   });
 
-ipcMain.handle('kitdeck:quit-app', () => {
+ipcMain.handle('gimkit:quit-app', () => {
   isQuitting = true;
   app.quit();
   });

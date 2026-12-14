@@ -1,16 +1,16 @@
-# KitDeck
+# Gimkit
 
-A dedicated, distraction-free desktop client for **Gimkit**, built by **VoidWorks**.
+A dedicated, distraction-free desktop client for **Gimkit**, built by **VoidWorks Interactive**.
 
-KitDeck wraps Gimkit in a fast, native desktop window with a collapsible quick-access HUD, keyboard shortcuts, custom zoom controls, local bookmarks, and one-click session management—making it easier to join or host games without juggling browser tabs.
+This app wraps the Gimkit website in a fast, native desktop window with a collapsible quick-access HUD, keyboard shortcuts, custom zoom controls, local bookmarks, and one-click session management—making it easier to join or host games without juggling browser tabs.
 
-> **Disclaimer:** KitDeck is an unofficial third-party desktop client and is not affiliated with, endorsed by, or connected to Gimkit.
+> **Disclaimer:** This is an unofficial third-party desktop client and is not affiliated with, endorsed by, or connected to Gimkit.
 
 ---
 
 ## Features
 
-* **Collapsible HUD Menu (`KitDeck ^`):** Keep the game canvas completely unobstructed and open controls only when you need them.
+* **Collapsible HUD Menu (`Gimkit ^`):** Keep the game canvas completely unobstructed and open controls only when you need them.
 * **Keyboard-First Navigation:** Jump straight into a game, host a session, or enter a room code in seconds.
 * **Local Bookmarks:** Save your favorite Gimkit pages and game modes directly inside the app.
 * **Quick Utility Controls:** Adjust page zoom (`+` / `-`), toggle audio mute, switch to fullscreen, or reload with one click.
@@ -31,11 +31,11 @@ KitDeck wraps Gimkit in a fast, native desktop window with a collapsible quick-a
 
 ## Installation
 
-### Linux (Flathub)
-*Coming soon to Flathub as `io.github.voidworks-interactive.KitDeck`.*
+Download packages for each desktop platform from the [GitHub Releases](https://github.com/tsubasagames/GimkitApp/releases) page:
 
-### Windows & macOS
-Official releases and updates are published on [VoidWorks's itch.io page](https://voidworksinteractive.itch.io/gimkit-for-computers).
+* **Linux x86_64:** `.tar.gz`
+* **macOS:** universal `.dmg`
+* **Windows x64:** `.zip`
 
 ---
 

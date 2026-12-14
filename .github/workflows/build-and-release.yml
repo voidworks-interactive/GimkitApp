@@ -10,17 +10,14 @@ permissions:
   contents: write
 
 jobs:
-  build-apk:
-    uses: ./.github/workflows/build-apk.yml
-
-  build-flatpak:
-    uses: ./.github/workflows/build-flatpak.yml
-
   build-linux-tarball:
     uses: ./.github/workflows/build-linux-tarball.yml
 
+  build-desktop:
+    uses: ./.github/workflows/build-desktop.yml
+
   attach-to-draft-release:
-    needs: [build-apk, build-flatpak, build-linux-tarball]
+    needs: [build-linux-tarball, build-desktop]
     runs-on: ubuntu-latest
     steps:
       - name: Find an empty draft release
@@ -64,11 +61,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.draft.outputs.tag }}
         run: |
+          shopt -s nullglob
+          mac_dmg=(release-assets/Gimkit-macOS-universal/*.dmg)
+          windows_zip=(release-assets/Gimkit-Windows-x64/*.zip)
           assets=(
-            release-assets/KitDeck-Android-APK/KitDeck.apk
-            release-assets/KitDeck-flatpak-x86_64/KitDeck.flatpak
-            release-assets/KitDeck-Linux-x64/KitDeck-Linux-x64.tar.gz
-            release-assets/KitDeck-Linux-arm64/KitDeck-Linux-arm64.tar.gz
+            release-assets/Gimkit-Linux-x86_64/Gimkit-Linux-x86_64.tar.gz
           )
 
           for asset in "${assets[@]}"; do
@@ -78,4 +75,23 @@ jobs:
             fi
           done
 
+          if [ "${#mac_dmg[@]}" -ne 1 ]; then
+            echo "::error::Expected one macOS DMG build artifact."
+            exit 1
+          fi
+          if [ "${#windows_zip[@]}" -ne 1 ]; then
+            echo "::error::Expected one Windows ZIP build artifact."
+            exit 1
+          fi
+
+          assets+=("${mac_dmg[0]}" "${windows_zip[0]}")
+          optional_assets=(
+            release-assets/Gimkit-macOS-universal/*.zip
+            release-assets/Gimkit-Windows-x64/*.exe
+          )
+          for asset in "${optional_assets[@]}"; do
+            if [ -f "$asset" ]; then
+              assets+=("$asset")
+            fi
+          done
           gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
