@@ -19,6 +19,9 @@ jobs:
   create-and-upload-draft-release:
     needs: [build-linux-tarball, build-desktop]
     runs-on: ubuntu-latest
+    concurrency:
+      group: draft-release-upload-${{ github.repository }}
+      cancel-in-progress: false
     steps:
       - name: Find or create draft release
         id: release
