@@ -16,50 +16,65 @@ jobs:
   build-desktop:
     uses: ./.github/workflows/build-desktop.yml
 
-  attach-to-draft-release:
+  create-and-upload-draft-release:
     needs: [build-linux-tarball, build-desktop]
     runs-on: ubuntu-latest
     steps:
-      - name: Find an empty draft release
-        id: draft
+      - name: Find or create draft release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           drafts="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            | jq -s '[.[][] | select(.draft and ((.assets // []) | length == 0)) | {tag_name}]')"
+            | jq -s '[.[][] | select(.draft) | {tag_name}]')"
           count="$(jq 'length' <<< "$drafts")"
 
-          if [ "$count" -eq 0 ]; then
-            echo "No empty draft release found; skipping asset upload."
-            echo "found=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [ "$count" -ne 1 ]; then
-            echo "::error::Found $count empty draft releases; refusing to guess which one to update."
+          if [ "$count" -gt 1 ]; then
+            echo "::error::Found $count draft releases; refusing to guess which one to update."
             exit 1
           fi
 
-          tag="$(jq -r '.[0].tag_name' <<< "$drafts")"
-          if [ -z "$tag" ] || [ "$tag" = "null" ]; then
-            echo "::error::The empty draft release has no tag."
-            exit 1
+          if [ "$count" -eq 1 ]; then
+            tag="$(jq -r '.[0].tag_name' <<< "$drafts")"
+            if [ -z "$tag" ] || [ "$tag" = "null" ]; then
+              echo "::error::The draft release has no tag."
+              exit 1
+            fi
+            echo "Using existing draft release $tag."
+          else
+            tags="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/tags?per_page=100" \
+              | jq -sr 'flatten | .[].name')"
+            latest_tag="$(printf '%s\n' "$tags" \
+              | grep -E '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' \
+              | sort -V \
+              | tail -n 1 || true)"
+
+            if [ -z "$latest_tag" ]; then
+              echo "::error::No vMAJOR.MINOR.PATCH tag found to increment."
+              exit 1
+            fi
+
+            IFS=. read -r major minor patch <<< "${latest_tag#v}"
+            tag="v${major}.${minor}.$((10#$patch + 1))"
+            gh release create "$tag" \
+              --draft \
+              --title "Gimkit $tag" \
+              --notes "Automated draft release for commit ${GITHUB_SHA}." \
+              --target "$GITHUB_SHA" \
+              --repo "$GITHUB_REPOSITORY"
           fi
 
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "found=true" >> "$GITHUB_OUTPUT"
 
       - name: Download build artifacts
-        if: steps.draft.outputs.found == 'true'
         uses: actions/download-artifact@v4
         with:
           path: release-assets
 
       - name: Verify and upload release assets
-        if: steps.draft.outputs.found == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.draft.outputs.tag }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           shopt -s nullglob
           mac_dmg=(release-assets/Gimkit-macOS-universal/*.dmg)
@@ -94,4 +109,4 @@ jobs:
               assets+=("$asset")
             fi
           done
-          gh release upload "$RELEASE_TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
