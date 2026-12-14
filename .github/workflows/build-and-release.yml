@@ -124,7 +124,7 @@ jobs:
           )
           for existing_asset in "${existing_assets[@]}"; do
             case "$existing_asset" in
-              Gimkit-*Linux-x86_64*.tar.gz|Gimkit-*macOS-universal*.dmg|Gimkit-*macOS-universal*.zip|Gimkit-*Windows-x64*.zip|Gimkit-*Windows-x64*.exe|Gimkit-*universal*.dmg|Gimkit-*universal*.zip|Gimkit-*-win.zip|Gimkit\ Setup\ *.exe)
+              Gimkit-*Linux-x86_64*.tar.gz|Gimkit-*macOS-universal*.dmg|Gimkit-*macOS-universal*.zip|Gimkit-*Windows-x64*.zip|Gimkit-*Windows-x64*.exe|Gimkit-*universal*.dmg|Gimkit-*universal*.zip|Gimkit-*-win.zip|Gimkit\ Setup\ *.exe|Gimkit.Setup.*.exe)
                 keep_asset=false
                 for asset in "${assets[@]}"; do
                   if [ "$(basename "$asset")" = "$existing_asset" ]; then
